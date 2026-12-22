@@ -1,0 +1,18 @@
+{
+  "name": "qa-tft",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ứng dụng hỗ trợ Đấu Trường Chân Lý (Overwolf GEP + Recommendation Engine)",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "demo": "pnpm --filter @qa-tft/core-engine demo",
+    "dev:ui": "pnpm --filter @qa-tft/overwolf-overlay dev",
+    "pipeline:sync": "pnpm --filter @qa-tft/meta-pipeline sync"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
