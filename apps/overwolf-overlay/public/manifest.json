@@ -1,0 +1,62 @@
+{
+  "manifest_version": 1,
+  "type": "WebApp",
+  "meta": {
+    "name": "QA-TFT Assistant",
+    "author": "QA-TFT",
+    "version": "0.1.0",
+    "minimum-overwolf-version": "0.240.0",
+    "description": "Overlay hỗ trợ chọn lõi, mua tướng và xoay bài Đấu Trường Chân Lý theo Meta và đối thủ."
+  },
+  "permissions": ["Hotkeys", "GameInfo"],
+  "data": {
+    "start_window": "background",
+    "game_targeting": {
+      "type": "dedicated",
+      "game_ids": [21570]
+    },
+    "game_events": [21570],
+    "launch_events": [
+      {
+        "event": "GameLaunch",
+        "event_data": {
+          "game_ids": [21570]
+        },
+        "start_minimized": true
+      }
+    ],
+    "hotkeys": {
+      "toggle_overlay": {
+        "title": "Ẩn/Hiện QA-TFT Overlay",
+        "action-type": "toggle",
+        "default": "Alt+Q"
+      }
+    },
+    "windows": {
+      "background": {
+        "file": "background.html",
+        "is_background_page": true
+      },
+      "overlay": {
+        "file": "overlay.html",
+        "transparent": true,
+        "resizable": false,
+        "in_game_only": true,
+        "grab_focus_on_desktop": false,
+        "show_in_taskbar": false,
+        "size": {
+          "width": 360,
+          "height": 680
+        },
+        "start_position": {
+          "top": 24,
+          "left": 24
+        }
+      }
+    },
+    "developer": {
+      "enable_auto_refresh": true,
+      "reload_delay": 1000
+    }
+  }
+}

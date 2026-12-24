@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { RecommendationEngine } from '@qa-tft/core-engine';
 import type { GameState } from '@qa-tft/shared-types';
 import { RecommendationsPanel } from './components/RecommendationsPanel';
 import { StateControlsPanel } from './components/StateControlsPanel';
 import { OverwolfOverlayView } from './components/OverwolfOverlayView';
+import { useOverwolfGep } from './overwolf/useOverwolfGep';
 import {
   META_DATASET,
   SCENARIO_PRESETS,
@@ -13,21 +14,40 @@ import {
 
 type ViewMode = 'simulator' | 'overlay';
 
-function isOverwolfRuntimeAvailable(): boolean {
-  const g = globalThis as unknown as { overwolf?: { games?: { events?: unknown } } };
-  return Boolean(g.overwolf?.games?.events);
-}
-
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('simulator');
   const [activePresetId, setActivePresetId] = useState<string>(SCENARIO_PRESETS[0].id);
-  const [gameState, setGameState] = useState<GameState>(() =>
+  const [simState, setSimState] = useState<GameState>(() =>
     SCENARIO_PRESETS[0].createState(),
   );
 
+  const { status: gepStatus, liveState, errorMessage, hasOverwolfGep } = useOverwolfGep({
+    patch: META_DATASET.config.patch,
+    setNumber: META_DATASET.config.setNumber,
+  });
+
+  useEffect(() => {
+    if (liveState) {
+      setViewMode('overlay');
+    }
+  }, [liveState !== null]);
+
+  const gameState = liveState ?? simState;
+  const setGameState = setSimState;
+
   const engine = useMemo(() => new RecommendationEngine(META_DATASET), []);
   const result = useMemo(() => engine.recommend(gameState), [engine, gameState]);
-  const hasOverwolfGep = isOverwolfRuntimeAvailable();
+
+  const statusText =
+    gepStatus === 'connected'
+      ? liveState
+        ? 'Overwolf GEP đang kết nối (Dữ liệu thật)'
+        : 'Overwolf GEP sẵn sàng (chờ vào trận TFT)'
+      : gepStatus === 'connecting'
+        ? 'Đang kết nối Overwolf GEP...'
+        : gepStatus === 'error'
+          ? 'Lỗi kết nối Overwolf GEP (đang thử lại)'
+          : 'Chế độ giả lập (chưa mở Overwolf)';
 
   const handleSelectPreset = (presetId: string) => {
     const found = SCENARIO_PRESETS.find((p) => p.id === presetId);
@@ -69,9 +89,12 @@ export function App() {
         </div>
 
         <div className="topbar-controls">
-          <span className="status-chip" title="Trạng thái nguồn dữ liệu trận đấu">
-            <span className={`status-dot ${hasOverwolfGep ? '' : 'sim'}`} />
-            {hasOverwolfGep ? 'Overwolf GEP đang kết nối' : 'Chế độ giả lập (chưa mở Overwolf)'}
+          <span
+            className="status-chip"
+            title={errorMessage ?? 'Trạng thái nguồn dữ liệu trận đấu'}
+          >
+            <span className={`status-dot ${hasOverwolfGep && gepStatus === 'connected' ? '' : 'sim'}`} />
+            {statusText}
           </span>
 
           <div className="mode-switch" role="tablist" aria-label="Chế độ hiển thị">
@@ -139,6 +162,19 @@ export function App() {
             hp={gameState.hp}
             gold={gameState.gold}
             level={gameState.level}
+            statusLabel={
+              gepStatus === 'connected'
+                ? liveState
+                  ? 'GEP Live'
+                  : 'GEP sẵn sàng'
+                : gepStatus === 'connecting'
+                  ? 'Đang kết nối...'
+                  : gepStatus === 'error'
+                    ? 'Lỗi GEP'
+                    : 'Giả lập'
+            }
+            statusOk={hasOverwolfGep && gepStatus === 'connected'}
+            errorMessage={errorMessage}
           />
         </main>
       )}

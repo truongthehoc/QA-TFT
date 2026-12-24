@@ -7,6 +7,12 @@ interface OverwolfOverlayViewProps {
   hp: number;
   gold: number;
   level: number;
+  standalone?: boolean;
+  statusLabel?: string;
+  statusOk?: boolean;
+  errorMessage?: string | null;
+  onDragStart?: () => void;
+  onClose?: () => void;
 }
 
 const champById = new Map(META_DATASET.champions.map((c) => [c.id, c]));
@@ -16,19 +22,57 @@ export function OverwolfOverlayView({
   hp,
   gold,
   level,
+  standalone = false,
+  statusLabel,
+  statusOk = true,
+  errorMessage,
+  onDragStart,
+  onClose,
 }: OverwolfOverlayViewProps) {
-  return (
-    <div className="overlay-stage">
-      <div className="overlay-window" role="region" aria-label="Xem trước cửa sổ Overwolf Overlay 360px">
-        <div className="overlay-head">
-          <div className="overlay-head-title">
-            <span className="status-dot" />
-            QA-TFT Overlay
-          </div>
-          <span className="overlay-hotkey">Alt + Q</span>
+  const windowContent = (
+    <div
+      className={`overlay-window ${standalone ? 'standalone' : ''}`}
+      role="region"
+      aria-label="Cửa sổ Overwolf Overlay 360px"
+    >
+      <div
+        className={`overlay-head ${onDragStart ? 'draggable' : ''}`}
+        onMouseDown={
+          onDragStart
+            ? (e) => {
+                if ((e.target as HTMLElement).closest('button')) return;
+                onDragStart();
+              }
+            : undefined
+        }
+      >
+        <div className="overlay-head-title">
+          <span className={`status-dot ${statusOk ? '' : 'sim'}`} />
+          <span>QA-TFT Overlay</span>
+          {statusLabel && <span className="overlay-status-text">{statusLabel}</span>}
         </div>
+        <div className="overlay-head-actions">
+          <span className="overlay-hotkey">Alt + Q</span>
+          {onClose && (
+            <button
+              type="button"
+              className="overlay-close-btn"
+              aria-label="Ẩn overlay"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      </div>
 
-        <div className="overlay-body">
+      {errorMessage && (
+        <div className="overlay-error-bar" title={errorMessage}>
+          {errorMessage}
+        </div>
+      )}
+
+      <div className="overlay-body">
           <div>
             <div className="ov-section-title">Đội hình &amp; Xoay bài</div>
             {result.recommendedComps.map((rec) => (
@@ -134,13 +178,18 @@ export function OverwolfOverlayView({
           )}
         </div>
 
-        <div className="ov-foot mono">
-          <span>
-            {result.stage} · Lv.{level} · {hp}HP · {gold}v
-          </span>
-          <span>{result.computationMs}ms</span>
-        </div>
+      <div className="ov-foot mono">
+        <span>
+          {result.stage} · Lv.{level} · {hp}HP · {gold}v
+        </span>
+        <span>{result.computationMs}ms</span>
       </div>
     </div>
   );
+
+  if (standalone) {
+    return windowContent;
+  }
+
+  return <div className="overlay-stage">{windowContent}</div>;
 }

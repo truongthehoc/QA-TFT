@@ -1115,3 +1115,75 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Standalone Overwolf In-Game Overlay Window ===== */
+html:has(body.overwolf-overlay-body),
+body.overwolf-overlay-body {
+  background: transparent !important;
+  background-image: none !important;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.overlay-window.standalone {
+  width: 360px;
+  max-width: 100vw;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.overlay-window.standalone .overlay-body {
+  overflow-y: auto;
+  max-height: calc(100vh - 86px);
+}
+
+.overlay-head.draggable {
+  cursor: move;
+}
+
+.overlay-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overlay-status-text {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.overlay-close-btn {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-neutral);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+.overlay-close-btn:hover {
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+}
+
+.overlay-error-bar {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--status-danger);
+  background: var(--status-danger-bg);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.25);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
